@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1F3A52">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="汇率对比表">
+  <title>换汇汇率对比表｜基准 · 平台 · 大林</title>
+  <style>
+    /* 全局配色与排版变量 */
+    :root {
+      --navy: #1F3A52;
+      --navy-dark: #162B3D;
+      --slate: #335C67;
+      --teal: #0F766E;
+      --teal-soft: #CCFBF1;
+      --teal-bg: #F0FDFA;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-light: #64748B;
+      --yellow-bg: #FEF08A;
+      --yellow-border: #CA8A04;
+      --cny-bg: #EFF6FF;
+      --cny-bg-hover: #DBEAFE;
+      --cny-th: #1E4E68;
+      --red: #DC2626;
+      --blue: #1D4ED8;
+      --win-bg: #ECFDF5;
+      --win-text: #047857;
+      --badge-daelim-bg: #E0F2FE;
+      --badge-daelim-text: #0369A1;
+      --badge-std-bg: #FEF3C7;
+      --badge-std-text: #B45309;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 16px 12px 36px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(36px, env(safe-area-inset-bottom));
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .shell {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+
+    /* 顶部标题栏 */
+    .header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-left h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+    }
+
+    .header-left p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 主体区域 */
+    .body {
+      padding: 18px 20px 22px;
+    }
+
+    /* 3张汇率输入卡片 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .rate-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rate-card.is-plat {
+      border-top-color: var(--teal);
+    }
+
+    .rate-card.is-daelim {
+      border-top-color: var(--slate);
+    }
+
+    .rate-card.is-winner {
+      background: var(--teal-bg);
+      border-color: #99F6E4;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 24px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rate-card.is-plat .card-title { color: var(--teal); }
+    .rate-card.is-daelim .card-title { color: var(--slate); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-base {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .badge-win {
+      background: #059669;
+      color: #FFFFFF;
+    }
+
+    .badge-win.hidden {
+      display: none;
+    }
+
+    .badge-daelim {
+      background: var(--badge-daelim-bg);
+      color: var(--badge-daelim-text);
+    }
+
+    .badge-std {
+      background: var(--badge-std-bg);
+      color: var(--badge-std-text);
+    }
+
+    .badge-empty {
+      background: #E2E8F0;
+      color: var(--text-light);
+    }
+
+    .rate-input {
+      width: 100%;
+      background: var(--yellow-bg);
+      border: 2px solid var(--yellow-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .rate-input:focus {
+      box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.28);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .converted-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .converted-sub {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .vs-base {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .fee-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .fee-row label {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .fee-input {
+      width: 104px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fee-input:focus {
+      border-color: var(--navy);
+    }
+
+    /* 智能结论横幅 */
+    .verdict {
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .verdict.is-deal {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .verdict.is-neutral {
+      background: #F1F5F9;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .verdict .v-note {
+      font-size: 12px;
+      font-weight: 500;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    /* 颜色状态 */
+    .pos { color: var(--red) !important; font-weight: 700; }
+    .neg { color: var(--blue) !important; font-weight: 700; }
+    .zero { color: var(--text-muted) !important; }
+
+    /* 交互工具栏 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .table-subnote {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: none;
+    }
+
+    .table-subnote.show {
+      display: block;
+    }
+
+    .scroll-hint {
+      display: none;
+      font-size: 11.5px;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    /* 表格容器与样式 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.mode-all {
+      min-width: 900px;
+    }
+
+    table.mode-single {
+      min-width: 580px;
+    }
+
+    thead th {
+      background: var(--slate);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      text-align: right;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    thead th.th-navy {
+      background: var(--navy);
+    }
+
+    thead th.th-plat {
+      background: var(--teal);
+      text-align: center;
+    }
+
+    thead th.th-daelim {
+      background: var(--slate);
+      text-align: center;
+    }
+
+    thead th.th-sub {
+      font-size: 12px;
+      padding: 7px 10px;
+      background: #3E6B77;
+    }
+
+    thead th.th-sub-plat {
+      background: #13857C;
+    }
+
+    thead th.th-cny {
+      background: var(--cny-th) !important;
+    }
+
+    thead th.th-center {
+      text-align: center;
+    }
+
+    thead th .th-hint {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    /* 首列固定 */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    thead th.sticky-col {
+      z-index: 4;
+      background: var(--navy);
+      width: 152px;
+      min-width: 138px;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+    }
+
+    tbody td.sticky-col {
+      background: #FFFFFF;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+      border-right: 1px solid var(--border);
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    tbody tr:nth-child(even) td.sticky-col {
+      background: #F8FAFC;
+    }
+
+    tbody tr:hover td {
+      background: #F1F5F9;
+    }
+
+    tbody tr:hover td.sticky-col {
+      background: #F1F5F9;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      text-align: right;
+      font-size: 13.5px;
+      white-space: nowrap;
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      background: #FFFFFF;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 人民币差额列淡蓝色高亮 */
+    tbody td.col-cny {
+      background: var(--cny-bg) !important;
+    }
+
+    tbody tr:hover td.col-cny {
+      background: var(--cny-bg-hover) !important;
+    }
+
+    /* 平台与大林分组竖向分隔线 */
+    .group-div {
+      border-left: 2px solid var(--border) !important;
+    }
+
+    thead th.group-div {
+      border-left: 2px solid rgba(255, 255, 255, 0.55) !important;
+    }
+
+    /* 单行更划算韩元金额单元格 */
+    td.cell-win {
+      background: var(--win-bg) !important;
+      color: var(--win-text);
+      font-weight: 700;
+    }
+
+    .win-mark {
+      display: inline-block;
+      margin-right: 4px;
+      font-size: 12px;
+      color: #059669;
+      font-weight: 800;
+    }
+
+    /* 可编辑金额输入 */
+    .amt-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .amt-input {
+      width: 92px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 5px;
+      padding: 5px 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .amt-input:hover {
+      border-color: var(--border);
+      background: #FFFFFF;
+    }
+
+    .amt-input:focus {
+      border-color: var(--yellow-border);
+      background: #FEF9C3;
+    }
+
+    .amt-unit {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .btn-del {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 16px;
+      line-height: 1;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-del:hover {
+      background: #FEE2E2;
+      color: var(--red);
+    }
+
+    .btn-del.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 手续费提示 */
+    .fee-notice {
+      display: none;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .fee-notice.show {
+      display: block;
+    }
+
+    /* 添加自定义金额 */
+    .add-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .add-input {
+      flex: 1;
+      min-width: 170px;
+      max-width: 260px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .add-input:focus {
+      border-color: var(--navy);
+    }
+
+    .btn-add {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-add:hover {
+      background: var(--navy-dark);
+    }
+
+    .btn-add:active {
+      transform: scale(0.97);
+    }
+
+    .add-msg {
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    /* 底部说明 */
+    .footer {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .footer p + p {
+      margin-top: 2px;
+    }
+
+    /* 隐藏 number 上下箭头 */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* 平板适配 */
+    @media (max-width: 860px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .rate-card {
+        padding: 12px 14px;
+      }
+    }
+
+    /* 手机窄屏适配 */
+    @media (max-width: 640px) {
+      body {
+        padding: 8px 6px 24px;
+      }
+
+      .header {
+        padding: 14px 14px;
+      }
+
+      .header-left h1 {
+        font-size: 16.5px;
+      }
+
+      .body {
+        padding: 14px 12px 16px;
+      }
+
+      .rate-input {
+        font-size: 20px;
+        padding: 9px 10px;
+      }
+
+      .verdict {
+        font-size: 12.5px;
+        padding: 10px 12px;
+      }
+
+      .seg-btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .scroll-hint.show-mobile {
+        display: block;
+      }
+
+      thead th.sticky-col {
+        width: 126px;
+        min-width: 122px;
+      }
+
+      .amt-input {
+        width: 74px;
+        font-size: 13px;
+      }
+
+      tbody td {
+        padding: 8px 8px;
+        font-size: 12.5px;
+      }
+
+      .add-input {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="shell" aria-label="换汇金额汇率对比表">
+      <!-- 顶部标题栏 -->
+      <header class="header">
+        <div class="header-left">
+          <h1>■ 换汇金额汇率对比表</h1>
+          <p>以基准汇率为标准，对比平台汇款与大林汇款</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btnSwap" class="hdr-btn">互换 平台⇄大林</button>
+          <button type="button" id="btnReset" class="hdr-btn">恢复默认</button>
+        </div>
+      </header>
+
+      <div class="body">
+        <!-- 3 张汇率输入卡片 -->
+        <div class="cards-grid">
+          <!-- 基准汇率 -->
+          <article class="rate-card is-base">
+            <div class="card-head">
+              <label for="baseInput" class="card-title">基准汇率</label>
+              <span class="badge badge-base">基准</span>
+            </div>
+            <input type="number" id="baseInput" class="rate-input" inputmode="decimal" step="any" min="0" placeholder="例如 201.3">
+            <div class="meta-row">
+              <span id="baseBadge" class="badge badge-std">普通汇率 (1元兑韩元)</span>
+              <span id="baseUnit" class="converted-main num">1元 = 201.30 韩元</span>
+            </div>
+            <div id="baseInv" class="converted-sub num">1万韩元 ≈ 49.68 元</div>
+          </article>
+
+          <!-- 平台汇款 -->
+          <article id="platCard" class="rate-card is-plat">
+            <div class="card-head">
+              <label for="platInput" class="card-title">平台汇款</label>
+              <span id="platWinBadge" class="badge badge-win hidden">更划算</span>
+            </div>
+            <input type="number" id="platInput" class="rate-input" inputmode="decimal" step="any" min="0" placeholder="例如 202.8">
+            <div class="meta-row">
+              <span id="platBadge" class="badge badge-std">普通汇率 (1元兑韩元)</span>
+              <span id="platUnit" class="converted-main num">1元 = 202.80 韩元</span>
+            </div>
+            <div id="platVsBase" class="vs-base num">较基准 —</div>
+            <div class="fee-row">
+              <label for="platFee">手续费(韩元, 选填)</label>
+              <input type="number" id="platFee" class="fee-input" inputmode="numeric" step="100" min="0" placeholder="0">
+            </div>
+          </article>
+
+          <!-- 大林汇款 -->
+          <article id="daelimCard" class="rate-card is-daelim">
+            <div class="card-head">
+              <label for="daelimInput" class="card-title">大林汇款</label>
+              <span id="daelimWinBadge" class="badge badge-win hidden">更划算</span>
+            </div>
+            <input type="number" id="daelimInput" class="rate-input" inputmode="decimal" step="any" min="0" placeholder="例如 49.0">
+            <div class="meta-row">
+              <span id="daelimBadge" class="badge badge-daelim">大林报价 (每万韩元)</span>
+              <span id="daelimUnit" class="converted-main num">1元 = 204.08 韩元</span>
+            </div>
+            <div id="daelimVsBase" class="vs-base num">较基准 —</div>
+            <div class="fee-row">
+              <label for="daelimFee">手续费(韩元, 选填)</label>
+              <input type="number" id="daelimFee" class="fee-input" inputmode="numeric" step="100" min="0" placeholder="0">
+            </div>
+          </article>
+        </div>
+
+        <!-- 智能结论横幅 -->
+        <div id="verdictBanner" class="verdict is-neutral num" aria-live="polite">
+          请输入有效的汇款汇率进行对比
+        </div>
+
+        <!-- 视图与差额切换工具栏 -->
+        <div class="toolbar">
+          <div class="seg-group">
+            <span class="seg-label">视图：</span>
+            <div class="seg" role="tablist" aria-label="对比视图">
+              <button type="button" class="seg-btn" data-view="all">全部对比</button>
+              <button type="button" class="seg-btn" data-view="plat">平台 vs 基准</button>
+              <button type="button" class="seg-btn" data-view="daelim">大林 vs 基准</button>
+              <button type="button" class="seg-btn" data-view="direct">平台 vs 大林</button>
+            </div>
+          </div>
+
+          <div class="seg-group">
+            <span class="seg-label">差额显示：</span>
+            <div class="seg" role="tablist" aria-label="差额显示币种">
+              <button type="button" class="seg-btn" data-diff="both">全部</button>
+              <button type="button" class="seg-btn" data-diff="krw">韩元</button>
+              <button type="button" class="seg-btn" data-diff="cny">人民币</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="directNote" class="table-subnote">※ 负数 = 大林更贵（需多付），正数 = 大林更省</div>
+        <div id="scrollHint" class="scroll-hint">← 左右滑动查看完整表格，或切换上方单列视图 →</div>
+
+        <!-- 对比表格 -->
+        <div class="table-wrap">
+          <table id="compareTable" class="mode-all">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="feeNotice" class="fee-notice">※ 当前韩元金额已包含上方填写的附加手续费（按每行单笔计算）。</div>
+
+        <!-- 添加自定义金额 -->
+        <form id="addForm" class="add-bar" novalidate>
+          <input type="number" id="newAmount" class="add-input" inputmode="numeric" min="1" step="1" placeholder="输入自定义金额（元）" aria-label="输入自定义金额">
+          <button type="submit" class="btn-add">+ 添加</button>
+          <span id="addMsg" class="add-msg" aria-live="polite"></span>
+        </form>
+
+        <!-- 底部说明 -->
+        <footer class="footer">
+          <p>※ 输入说明：输入小于 100 的数字（如 49.0）自动按大林报价（每 1 万韩元兑人民币）换算；输入 100 及以上（如 201.3、202.8）自动按 1 元兑韩元计算。</p>
+          <p>※ 差额说明：差额 = 基准韩元 − 汇款韩元。蓝色负数表示需多付，红色正数表示节省；人民币差额按对应汇款汇率折算。</p>
+          <p>※ 自动保存：当前输入的汇率和金额会自动保存在本机浏览器中。</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'fx_compare_3way_v1';
+      const DEFAULTS = {
+        base: '201.3',
+        plat: '202.8',
+        daelim: '49.0',
+        platFee: '0',
+        daelimFee: '0',
+        amounts: [10000, 50000, 60000, 100000, 120000],
+        viewMode: 'all',
+        diffMode: 'both'
+      };
+
+      let state = loadState();
+
+      // DOM 引用
+      const baseInput = document.getElementById('baseInput');
+      const platInput = document.getElementById('platInput');
+      const daelimInput = document.getElementById('daelimInput');
+      const platFeeInput = document.getElementById('platFee');
+      const daelimFeeInput = document.getElementById('daelimFee');
+
+      const baseBadge = document.getElementById('baseBadge');
+      const baseUnit = document.getElementById('baseUnit');
+      const baseInv = document.getElementById('baseInv');
+
+      const platCard = document.getElementById('platCard');
+      const platWinBadge = document.getElementById('platWinBadge');
+      const platBadge = document.getElementById('platBadge');
+      const platUnit = document.getElementById('platUnit');
+      const platVsBase = document.getElementById('platVsBase');
+
+      const daelimCard = document.getElementById('daelimCard');
+      const daelimWinBadge = document.getElementById('daelimWinBadge');
+      const daelimBadge = document.getElementById('daelimBadge');
+      const daelimUnit = document.getElementById('daelimUnit');
+      const daelimVsBase = document.getElementById('daelimVsBase');
+
+      const verdictBanner = document.getElementById('verdictBanner');
+      const directNote = document.getElementById('directNote');
+      const scrollHint = document.getElementById('scrollHint');
+      const compareTable = document.getElementById('compareTable');
+      const tableHead = document.getElementById('tableHead');
+      const tableBody = document.getElementById('tableBody');
+      const feeNotice = document.getElementById('feeNotice');
+
+      const addForm = document.getElementById('addForm');
+      const newAmountInput = document.getElementById('newAmount');
+      const addMsg = document.getElementById('addMsg');
+      const btnSwap = document.getElementById('btnSwap');
+      const btnReset = document.getElementById('btnReset');
+      const viewBtns = document.querySelectorAll('[data-view]');
+      const diffBtns = document.querySelectorAll('[data-diff]');
+
+      function cloneDefaults() {
+        return {
+          base: DEFAULTS.base,
+          plat: DEFAULTS.plat,
+          daelim: DEFAULTS.daelim,
+          platFee: DEFAULTS.platFee,
+          daelimFee: DEFAULTS.daelimFee,
+          amounts: DEFAULTS.amounts.slice(),
+          viewMode: DEFAULTS.viewMode,
+          diffMode: DEFAULTS.diffMode
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaults();
+          const p = JSON.parse(raw);
+          const amounts = Array.isArray(p.amounts)
+            ? p.amounts.map(Number).filter(n => Number.isFinite(n) && n >= 0)
+            : DEFAULTS.amounts.slice();
+          return {
+            base: p.base !== undefined ? String(p.base) : DEFAULTS.base,
+            plat: p.plat !== undefined ? String(p.plat) : DEFAULTS.plat,
+            daelim: p.daelim !== undefined ? String(p.daelim) : DEFAULTS.daelim,
+            platFee: p.platFee !== undefined ? String(p.platFee) : DEFAULTS.platFee,
+            daelimFee: p.daelimFee !== undefined ? String(p.daelimFee) : DEFAULTS.daelimFee,
+            amounts: amounts.length > 0 ? amounts : DEFAULTS.amounts.slice(),
+            viewMode: ['all', 'plat', 'daelim', 'direct'].includes(p.viewMode) ? p.viewMode : 'all',
+            diffMode: ['both', 'krw', 'cny'].includes(p.diffMode) ? p.diffMode : 'both'
+          };
+        } catch (e) {
+          return cloneDefaults();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // 忽略无痕模式或存储限制错误
+        }
+      }
+
+      function syncInputsFromState() {
+        baseInput.value = state.base;
+        platInput.value = state.plat;
+        daelimInput.value = state.daelim;
+        platFeeInput.value = state.platFee;
+        daelimFeeInput.value = state.daelimFee;
+      }
+
+      // 将报价转换为 1 元人民币对应的精确韩元单价
+      function toRate(valStr) {
+        const q = parseFloat(valStr);
+        if (!Number.isFinite(q) || q <= 0) return null;
+        return q < 100 ? 10000 / q : q;
+      }
+
+      function isDaelimFormat(valStr) {
+        const q = parseFloat(valStr);
+        return Number.isFinite(q) && q > 0 && q < 100;
+      }
+
+      function toFee(valStr) {
+        const f = parseFloat(valStr);
+        if (!Number.isFinite(f) || f < 0) return 0;
+        return Math.round(f);
+      }
+
+      function round2(n) {
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtInt(n) {
+        return Math.round(n).toLocaleString('zh-CN');
+      }
+
+      function fmtSignedInt(n) {
+        const r = Math.round(n);
+        if (r > 0) return '+' + r.toLocaleString('zh-CN');
+        if (r < 0) return '−' + Math.abs(r).toLocaleString('zh-CN');
+        return '0';
+      }
+
+      function fmtSignedDec(n) {
+        const r = round2(n);
+        if (Math.abs(r) < 0.005) return '0.00';
+        const sign = r > 0 ? '+' : '−';
+        return sign + Math.abs(r).toLocaleString('zh-CN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtDec(n) {
+        return round2(n).toLocaleString('zh-CN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function signClass(n, eps) {
+        const t = eps || 0;
+        if (n > t) return 'pos';
+        if (n < -t) return 'neg';
+        return 'zero';
+      }
+
+      function getRates() {
+        return {
+          base: toRate(state.base),
+          plat: toRate(state.plat),
+          daelim: toRate(state.daelim),
+          platFee: toFee(state.platFee),
+          daelimFee: toFee(state.daelimFee)
+        };
+      }
+
+      // 更新 3 张卡片与结论横幅
+      function updateSummary(r) {
+        // 基准卡片
+        if (r.base !== null) {
+          if (isDaelimFormat(state.base)) {
+            baseBadge.textContent = '大林报价 (每万韩元)';
+            baseBadge.className = 'badge badge-daelim';
+          } else {
+            baseBadge.textContent = '普通汇率 (1元兑韩元)';
+            baseBadge.className = 'badge badge-std';
+          }
+          baseUnit.textContent = '1元 = ' + fmtDec(r.base) + ' 韩元';
+          baseInv.textContent = '1万韩元 ≈ ' + fmtDec(10000 / r.base) + ' 元';
+        } else {
+          baseBadge.textContent = '请输入汇率';
+          baseBadge.className = 'badge badge-empty';
+          baseUnit.textContent = '1元 = — 韩元';
+          baseInv.textContent = '1万韩元 ≈ — 元';
+        }
+
+        // 平台与大林卡片基础信息
+        updateTargetCardMeta(state.plat, r.plat, r.base, platBadge, platUnit, platVsBase);
+        updateTargetCardMeta(state.daelim, r.daelim, r.base, daelimBadge, daelimUnit, daelimVsBase);
+
+        // 判断 10,000 元谁更划算
+        platCard.classList.remove('is-winner');
+        daelimCard.classList.remove('is-winner');
+        platWinBadge.classList.add('hidden');
+        daelimWinBadge.classList.add('hidden');
+
+        const hasFee = r.platFee > 0 || r.daelimFee > 0;
+        feeNotice.classList.toggle('show', hasFee);
+
+        if (r.plat === null || r.daelim === null) {
+          verdictBanner.className = 'verdict is-neutral num';
+          verdictBanner.textContent = '请输入有效的汇款汇率进行对比';
+          return;
+        }
+
+        const p10 = Math.round(10000 * r.plat) + r.platFee;
+        const d10 = Math.round(10000 * r.daelim) + r.daelimFee;
+        const p100 = Math.round(100000 * r.plat) + r.platFee;
+        const d100 = Math.round(100000 * r.daelim) + r.daelimFee;
+        const feeTag = hasFee ? ' <span class="v-note">（含手续费）</span>' : '';
+
+        if (p10 < d10) {
+          platCard.classList.add('is-winner');
+          platWinBadge.classList.remove('hidden');
+        } else if (d10 < p10) {
+          daelimCard.classList.add('is-winner');
+          daelimWinBadge.classList.remove('hidden');
+        }
+
+        if (p10 === d10 && p100 === d100) {
+          verdictBanner.className = 'verdict is-neutral num';
+          verdictBanner.innerHTML = '💡 平台汇款与大林汇款当前成本相同' + feeTag;
+          return;
+        }
+
+        const save10 = Math.abs(d10 - p10);
+        const save100 = Math.abs(d100 - p100);
+        const winner10 = p10 < d10 ? '平台汇款' : (d10 < p10 ? '大林汇款' : null);
+        const winner100 = p100 < d100 ? '平台汇款' : (d100 < p100 ? '大林汇款' : null);
+
+        const cny10 = save10 / (p10 < d10 ? r.daelim : r.plat);
+        const cny100 = save100 / (p100 < d100 ? r.daelim : r.plat);
+
+        verdictBanner.className = 'verdict is-deal num';
+        if (winner10 && winner10 === winner100) {
+          verdictBanner.innerHTML =
+            '💡 ' + winner10 + '更划算：每 1万元 省 ' + fmtInt(save10) + ' 韩元（约 ' + fmtDec(cny10) +
+            ' 元）｜ 每 10万元 省 ' + fmtInt(save100) + ' 韩元（约 ' + fmtDec(cny100) + ' 元）' + feeTag;
+        } else {
+          const part10 = winner10
+            ? '1万元：' + winner10 + '省 ' + fmtInt(save10) + ' 韩元（约 ' + fmtDec(cny10) + ' 元）'
+            : '1万元：两者相同';
+          const part100 = winner100
+            ? '10万元：' + winner100 + '省 ' + fmtInt(save100) + ' 韩元（约 ' + fmtDec(cny100) + ' 元）'
+            : '10万元：两者相同';
+          verdictBanner.innerHTML = '💡 含手续费对比：' + part10 + ' ｜ ' + part100;
+        }
+      }
+
+      function updateTargetCardMeta(valStr, rate, baseRate, badgeEl, unitEl, vsEl) {
+        if (rate === null) {
+          badgeEl.textContent = '请输入汇率';
+          badgeEl.className = 'badge badge-empty';
+          unitEl.textContent = '1元 = — 韩元';
+          vsEl.textContent = '较基准 —';
+          vsEl.className = 'vs-base num zero';
+          return;
+        }
+
+        if (isDaelimFormat(valStr)) {
+          badgeEl.textContent = '大林报价 (每万韩元)';
+          badgeEl.className = 'badge badge-daelim';
+        } else {
+          badgeEl.textContent = '普通汇率 (1元兑韩元)';
+          badgeEl.className = 'badge badge-std';
+        }
+        unitEl.textContent = '1元 = ' + fmtDec(rate) + ' 韩元';
+
+        if (baseRate === null) {
+          vsEl.textContent = '较基准 —';
+          vsEl.className = 'vs-base num zero';
+          return;
+        }
+
+        const diff = round2(round2(rate) - round2(baseRate));
+        const pct = ((rate - baseRate) / baseRate) * 100;
+        vsEl.textContent = '较基准 ' + fmtSignedDec(diff) + ' 韩元 (' + fmtSignedDec(pct) + '%)';
+        vsEl.className = 'vs-base num ' + signClass(diff, 0.004);
+      }
+
+      function showKrw() { return state.diffMode === 'both' || state.diffMode === 'krw'; }
+      function showCny() { return state.diffMode === 'both' || state.diffMode === 'cny'; }
+
+      // 更新工具栏按钮激活态
+      function updateToolbarUI() {
+        viewBtns.forEach(b => b.classList.toggle('active', b.dataset.view === state.viewMode));
+        diffBtns.forEach(b => b.classList.toggle('active', b.dataset.diff === state.diffMode));
+        directNote.classList.toggle('show', state.viewMode === 'direct');
+        scrollHint.classList.toggle('show-mobile', state.viewMode === 'all');
+        compareTable.className = state.viewMode === 'all' ? 'mode-all' : 'mode-single';
+      }
+
+      // 构建表头
+      function renderTableHead() {
+        const krw = showKrw();
+        const cny = showCny();
+        const span = 2 + (krw ? 1 : 0) + (cny ? 1 : 0);
+
+        if (state.viewMode === 'all') {
+          let row2 = '';
+          const buildSub = (cls, isFirstGroup) => {
+            let s = '<th class="th-sub ' + cls + (isFirstGroup ? ' group-div' : ' group-div') + '">韩元金额</th>';
+            if (krw) s += '<th class="th-sub ' + cls + '">差额(韩元)</th>';
+            if (cny) s += '<th class="th-sub th-cny">差额(人民币)</th>';
+            s += '<th class="th-sub ' + cls + '">变动率</th>';
+            return s;
+          };
+          row2 = buildSub('th-sub-plat', true) + buildSub('', false);
+
+          tableHead.innerHTML =
+            '<tr>' +
+              '<th rowspan="2" class="sticky-col th-center">换汇金额</th>' +
+              '<th rowspan="2" class="th-navy">基准汇率<span class="th-hint">韩元</span></th>' +
+              '<th colspan="' + span + '" class="th-plat group-div">平台汇款（较基准）</th>' +
+              '<th colspan="' + span + '" class="th-daelim group-div">大林汇款（较基准）</th>' +
+            '</tr>' +
+            '<tr>' + row2 + '</tr>';
+          return;
+        }
+
+        let col2 = '基准韩元';
+        let col3 = '平台韩元';
+        let dKrwLabel = '差额(韩元)';
+        let dCnyLabel = '差额(人民币)';
+
+        if (state.viewMode === 'daelim') {
+          col3 = '大林韩元';
+        } else if (state.viewMode === 'direct') {
+          col2 = '平台韩元';
+          col3 = '大林韩元';
+          dKrwLabel = '大林较平台(韩元)';
+          dCnyLabel = '大林较平台(人民币)';
+        }
+
+        let h = '<tr>' +
+          '<th class="sticky-col th-center">换汇金额</th>' +
+          '<th>' + col2 + '</th>' +
+          '<th>' + col3 + '</th>';
+        if (krw) h += '<th>' + dKrwLabel + '</th>';
+        if (cny) h += '<th class="th-cny">' + dCnyLabel + '</th>';
+        h += '<th>变动率(%)</th></tr>';
+        tableHead.innerHTML = h;
+      }
+
+      // 构建表体结构（仅在视图/差额模式/行数变化时调用）
+      function renderTableBody(r) {
+        const frag = document.createDocumentFragment();
+        const canDel = state.amounts.length > 1;
+        const krw = showKrw();
+        const cny = showCny();
+
+        state.amounts.forEach((amt, idx) => {
+          const tr = document.createElement('tr');
+          tr.dataset.idx = idx;
+
+          // 首列：可编辑金额
+          const tdAmt = document.createElement('td');
+          tdAmt.className = 'sticky-col';
+          const wrap = document.createElement('div');
+          wrap.className = 'amt-wrap';
+
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.className = 'amt-input';
+          inp.inputMode = 'numeric';
+          inp.min = '0';
+          inp.step = 'any';
+          inp.value = amt;
+          inp.setAttribute('aria-label', '第' + (idx + 1) + '行换汇金额');
+
+          inp.addEventListener('input', function (e) {
+            const v = parseFloat(e.target.value);
+            state.amounts[idx] = Number.isFinite(v) && v >= 0 ? v : 0;
+            saveState();
+            updateRowCells(tr, state.amounts[idx], getRates());
+          });
+
+          const unit = document.createElement('span');
+          unit.className = 'amt-unit';
+          unit.textContent = '元';
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-del' + (canDel ? '' : ' hidden');
+          del.textContent = '×';
+          del.title = '删除此行';
+          del.setAttribute('aria-label', '删除此行');
+          del.addEventListener('click', function () {
+            if (state.amounts.length <= 1) return;
+            state.amounts.splice(idx, 1);
+            saveState();
+            renderAll();
+          });
+
+          wrap.appendChild(inp);
+          wrap.appendChild(unit);
+          wrap.appendChild(del);
+          tdAmt.appendChild(wrap);
+          tr.appendChild(tdAmt);
+
+          const addCell = (key, extraClass) => {
+            const td = document.createElement('td');
+            td.dataset.cell = key;
+            if (extraClass) td.className = extraClass;
+            tr.appendChild(td);
+          };
+
+          if (state.viewMode === 'all') {
+            addCell('base');
+            addCell('pKrw', 'group-div');
+            if (krw) addCell('pDiffKrw');
+            if (cny) addCell('pDiffCny', 'col-cny');
+            addCell('pPct');
+            addCell('dKrw', 'group-div');
+            if (krw) addCell('dDiffKrw');
+            if (cny) addCell('dDiffCny', 'col-cny');
+            addCell('dPct');
+          } else {
+            addCell('refKrw');
+            addCell('tgtKrw');
+            if (krw) addCell('diffKrw');
+            if (cny) addCell('diffCny', 'col-cny');
+            addCell('diffPct');
+          }
+
+          updateRowCells(tr, amt, r);
+          frag.appendChild(tr);
+        });
+
+        tableBody.innerHTML = '';
+        tableBody.appendChild(frag);
+      }
+
+      // 仅更新单行计算单元格（保持输入框焦点不丢失）
+      function updateRowCells(tr, amt, r) {
+        const get = key => tr.querySelector('[data-cell="' + key + '"]');
+        const validAmt = Number.isFinite(amt) && amt > 0;
+
+        const baseKrw = validAmt && r.base !== null ? Math.round(amt * r.base) : null;
+        const platKrw = validAmt && r.plat !== null ? Math.round(amt * r.plat) + r.platFee : null;
+        const daelimKrw = validAmt && r.daelim !== null ? Math.round(amt * r.daelim) + r.daelimFee : null;
+
+        const setPlain = (el, val, suffix) => {
+          if (!el) return;
+          el.textContent = val !== null ? fmtInt(val) + suffix : '—';
+        };
+
+        const setDiffSet = (kEl, cEl, pEl, refVal, tgtVal, tgtRate) => {
+          if (refVal === null || tgtVal === null || tgtRate === null) {
+            if (kEl) { kEl.textContent = '—'; kEl.className = 'zero'; }
+            if (cEl) { cEl.textContent = '—'; cEl.className = 'col-cny zero'; }
+            if (pEl) { pEl.textContent = '—'; pEl.className = 'zero'; }
+            return;
+          }
+          const dk = refVal - tgtVal;
+          const dc = dk / tgtRate;
+          const dp = refVal > 0 ? (dk / refVal) * 100 : null;
+
+          if (kEl) {
+            kEl.textContent = fmtSignedInt(dk) + ' 韩元';
+            kEl.className = signClass(dk, 0);
+          }
+          if (cEl) {
+            cEl.textContent = fmtSignedDec(dc) + ' 元';
+            cEl.className = 'col-cny ' + signClass(dc, 0.004);
+          }
+          if (pEl) {
+            pEl.textContent = dp !== null ? fmtSignedDec(dp) + '%' : '—';
+            pEl.className = dp !== null ? signClass(dp, 0.004) : 'zero';
+          }
+        };
+
+        if (state.viewMode === 'all') {
+          setPlain(get('base'), baseKrw, ' 韩元');
+
+          const pEl = get('pKrw');
+          const dEl = get('dKrw');
+          const pWin = platKrw !== null && daelimKrw !== null && platKrw < daelimKrw;
+          const dWin = platKrw !== null && daelimKrw !== null && daelimKrw < platKrw;
+
+          if (pEl) {
+            pEl.className = 'group-div' + (pWin ? ' cell-win' : '');
+            pEl.innerHTML = platKrw !== null
+              ? (pWin ? '<span class="win-mark">✓</span>' : '') + fmtInt(platKrw) + ' 韩元'
+              : '—';
+          }
+          if (dEl) {
+            dEl.className = 'group-div' + (dWin ? ' cell-win' : '');
+            dEl.innerHTML = daelimKrw !== null
+              ? (dWin ? '<span class="win-mark">✓</span>' : '') + fmtInt(daelimKrw) + ' 韩元'
+              : '—';
+          }
+
+          setDiffSet(get('pDiffKrw'), get('pDiffCny'), get('pPct'), baseKrw, platKrw, r.plat);
+          setDiffSet(get('dDiffKrw'), get('dDiffCny'), get('dPct'), baseKrw, daelimKrw, r.daelim);
+          return;
+        }
+
+        let refVal = baseKrw;
+        let tgtVal = platKrw;
+        let tgtRate = r.plat;
+
+        if (state.viewMode === 'daelim') {
+          refVal = baseKrw;
+          tgtVal = daelimKrw;
+          tgtRate = r.daelim;
+        } else if (state.viewMode === 'direct') {
+          refVal = platKrw;
+          tgtVal = daelimKrw;
+          tgtRate = r.daelim;
+        }
+
+        setPlain(get('refKrw'), refVal, ' 韩元');
+        setPlain(get('tgtKrw'), tgtVal, ' 韩元');
+        setDiffSet(get('diffKrw'), get('diffCny'), get('diffPct'), refVal, tgtVal, tgtRate);
+      }
+
+      // 仅刷新所有数值（修改汇率/手续费时）
+      function refreshValues() {
+        const r = getRates();
+        updateSummary(r);
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach((tr, idx) => {
+          updateRowCells(tr, state.amounts[idx], r);
+        });
+      }
+
+      // 完整重绘
+      function renderAll() {
+        const r = getRates();
+        updateToolbarUI();
+        updateSummary(r);
+        renderTableHead();
+        renderTableBody(r);
+      }
+
+      // 绑定事件
+      baseInput.addEventListener('input', e => { state.base = e.target.value; saveState(); refreshValues(); });
+      platInput.addEventListener('input', e => { state.plat = e.target.value; saveState(); refreshValues(); });
+      daelimInput.addEventListener('input', e => { state.daelim = e.target.value; saveState(); refreshValues(); });
+      platFeeInput.addEventListener('input', e => { state.platFee = e.target.value; saveState(); refreshValues(); });
+      daelimFeeInput.addEventListener('input', e => { state.daelimFee = e.target.value; saveState(); refreshValues(); });
+
+      btnSwap.addEventListener('click', () => {
+        const tmpRate = state.plat;
+        const tmpFee = state.platFee;
+        state.plat = state.daelim;
+        state.platFee = state.daelimFee;
+        state.daelim = tmpRate;
+        state.daelimFee = tmpFee;
+        syncInputsFromState();
+        saveState();
+        refreshValues();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state = cloneDefaults();
+        syncInputsFromState();
+        addMsg.textContent = '';
+        saveState();
+        renderAll();
+      });
+
+      viewBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          saveState();
+          renderAll();
+        });
+      });
+
+      diffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.diffMode = btn.dataset.diff;
+          saveState();
+          renderAll();
+        });
+      });
+
+      addForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const val = parseFloat(newAmountInput.value);
+        if (!Number.isFinite(val) || val <= 0) {
+          addMsg.textContent = '请输入大于 0 的有效金额。';
+          return;
+        }
+        addMsg.textContent = '';
+        state.amounts.push(Math.round(val));
+        newAmountInput.value = '';
+        saveState();
+        renderAll();
+      });
+
+      // 初始化
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
